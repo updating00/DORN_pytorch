@@ -6,3 +6,7 @@
 @Email   : wangxin_buaa@163.com
 @File    : __init__.py.py
 """
+
+from .models import DepthPredModel, YawPredModel
+
+__all__ = ['DepthPredModel', 'YawPredModel']

@@ -7,6 +7,11 @@
 @File    : __init__.py.py
 """
 
+from .dorn import DepthPredModel
+from .yaw_dorn import YawPredModel
+
+__all__ = ['DepthPredModel', 'YawPredModel', '_get_model']
+
 
 def _get_model(cfg):
     mod = __import__('{}.{}'.format(__name__, cfg['model']['name']), fromlist=[''])
