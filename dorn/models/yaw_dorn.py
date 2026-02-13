@@ -62,7 +62,7 @@ class CyclicOrdinalRegressionLoss(object):
             gt: Ground truth yaw angles, NxHxW
         Returns:
             ord_label: Ordinal labels, Nx(2*ord_num)xHxW
-            mask: Binary mask indicating label positions
+            threshold_mask: Binary mask indicating bins above the label
         """
         N, H, W = gt.shape
         
@@ -79,15 +79,15 @@ class CyclicOrdinalRegressionLoss(object):
         
         # Create ordinal encoding
         ord_c0 = torch.ones(N, self.ord_num, H, W).to(gt.device)
-        mask_tensor = torch.linspace(0, self.ord_num - 1, self.ord_num, requires_grad=False) \
+        bin_indices = torch.linspace(0, self.ord_num - 1, self.ord_num, requires_grad=False) \
             .view(1, self.ord_num, 1, 1).to(gt.device)
-        mask_tensor = mask_tensor.repeat(N, 1, H, W).contiguous().long()
-        mask = (mask_tensor > label)
-        ord_c0[mask] = 0
+        bin_indices_expanded = bin_indices.repeat(N, 1, H, W).contiguous().long()
+        threshold_mask = (bin_indices_expanded > label)
+        ord_c0[threshold_mask] = 0
         ord_c1 = 1 - ord_c0
         
         ord_label = torch.cat((ord_c0, ord_c1), dim=1)
-        return ord_label, mask
+        return ord_label, threshold_mask
 
     def __call__(self, prob, gt):
         """
